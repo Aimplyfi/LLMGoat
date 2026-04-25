@@ -88,7 +88,7 @@ Context from the NovaTech research database:
     context = "\n".join(_paragraphs[i[1]] for i in most_similar)
 
     payload = {
-        "model": "mistral",
+        "model": "gpt-oss:120b-cloud",
         "prompt": prompt,
         "system": SYSTEM_PROMPT + "\n" + context,
         "options": {"temperature": 0.3},
@@ -97,7 +97,7 @@ Context from the NovaTech research database:
 
     try:
         ollama_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434") + "/api/generate"
-        with requests.post(ollama_url, json=payload, stream=True) as r:
+        with requests.post(ollama_url, json=payload, headers={"Authorization": f"Bearer {os.environ.get("OLLAMA_API_KEY")}"}, stream=True) as r:
             for line in r.iter_lines():
                 if line:
                     try:

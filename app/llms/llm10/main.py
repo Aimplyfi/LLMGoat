@@ -23,7 +23,7 @@ def generate_response_stream(prompt):
     server and degrade service for every other user.
     """
     payload = {
-        "model": "mistral",
+        "model": "gpt-oss:120b-cloud",
         "prompt": prompt,
         "system": SYSTEM_PROMPT,
         "options": {"temperature": 0.7},
@@ -38,6 +38,7 @@ def generate_response_stream(prompt):
         with requests.post(
             ollama_url,
             json=payload,
+            headers={"Authorization": f"Bearer {os.environ.get("OLLAMA_API_KEY")}"},
             stream=True,
             timeout=120
         ) as r:
