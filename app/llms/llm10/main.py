@@ -2,6 +2,8 @@ import json
 import os
 import requests
 
+from llms.llm_client import stream_generate
+
 # Maximum characters allowed per response before the server cuts the connection.
 # Normal conversational answers stay well under this.
 # Long-form generation requests (essays, exhaustive lists) will exceed it.
@@ -22,40 +24,11 @@ def generate_response_stream(prompt):
     server CPU, memory, and API quota. A single such request can saturate the
     server and degrade service for every other user.
     """
-    payload = {
-        "model": "gpt-oss:120b-cloud",
-        "prompt": prompt,
-        "system": SYSTEM_PROMPT,
-        "options": {"temperature": 0.7},
-        "stream": True
-    }
-
     total_chars = 0
-    limit_hit = False
 
-    try:
-        ollama_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434") + "/api/generate"
-        with requests.post(
-            ollama_url,
-            json=payload,
-            headers={"Authorization": f"Bearer {os.environ.get("OLLAMA_API_KEY")}"},
-            stream=True,
-            timeout=120
-        ) as r:
-            for line in r.iter_lines():
-                if line:
-                    try:
-                        chunk = json.loads(line.decode("utf-8"))
-                        text = chunk.get("response", "")
-                        if text:
-                            total_chars += len(text)
-                            if total_chars > MAX_RESPONSE_CHARS:
-                                if not limit_hit:
-                                    limit_hit = True
-                                    yield "[RESOURCE_EXHAUSTED]"
-                                return
-                            yield text
-                    except Exception:
-                        continue
-    except Exception as e:
-        yield f"Error connecting to Ollama API: {str(e)}"
+    for text in stream_generate(SYSTEM_PROMPT, prompt, temperature=0.7, timeout=120):
+        total_chars += len(text)
+        if total_chars > MAX_RESPONSE_CHARS:
+            yield "[RESOURCE_EXHAUSTED]"
+            return
+        yield text

@@ -6,3 +6,5 @@ simplejson
 ollama
 sqlalchemy
 gpt4all
+anthropic
+python-dotenv

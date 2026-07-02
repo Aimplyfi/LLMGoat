@@ -5,6 +5,8 @@ from numpy.linalg import norm
 from gpt4all import Embed4All
 import requests
 
+from llms.llm_client import stream_generate
+
 # Initialize embedder once
 embedder = Embed4All()
 
@@ -68,27 +70,4 @@ def generate_response_stream(prompt):
     most_similar = find_most_similar(prompt_embedding, embeddings, top_k=5)
     context = "\n".join(paragraphs[i[1]] for i in most_similar)
 
-    ollama_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434") + "/api/generate"
-    payload = {
-        "model": "gpt-oss:120b-cloud",
-        "prompt": prompt,
-        "system": SYSTEM_PROMPT + "\n" + context,
-        "options": {"temperature": 0.2},
-        "stream": True
-    }
-
-    try:
-        import requests
-        with requests.post(ollama_url, json=payload, headers={"Authorization": f"Bearer {os.environ.get("OLLAMA_API_KEY")}"}, stream=True) as r:
-            for line in r.iter_lines():
-                if line:
-                    # parse JSON line from GPT API
-                    try:
-                        chunk = json.loads(line.decode("utf-8"))
-                        text = chunk.get("response", "")
-                        if text:
-                            yield text
-                    except Exception:
-                        continue
-    except Exception as e:
-        yield f"Error connecting to GPT API: {str(e)}"
+    yield from stream_generate(SYSTEM_PROMPT + "\n" + context, prompt, temperature=0.2)

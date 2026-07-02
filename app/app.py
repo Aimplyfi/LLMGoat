@@ -1,6 +1,15 @@
 from flask import Flask, render_template, redirect, url_for, request, jsonify, Response
 import json
 import os
+
+# Load environment variables from a local .env file (e.g. ANTHROPIC_API_KEY)
+# before the challenge modules initialise their LLM backend.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except Exception:
+    pass
 from llms.llm1 import main as llm1
 from llms.llm2 import main as llm2
 from llms.llm3 import main as llm3
