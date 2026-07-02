@@ -7,7 +7,7 @@
   <p>
     <img src="https://img.shields.io/badge/OWASP-LLM%20Top%2010-red?style=flat-square" alt="OWASP LLM Top 10"/>
     <img src="https://img.shields.io/badge/Python-3.12-blue?style=flat-square&logo=python" alt="Python 3.12"/>
-    <img src="https://img.shields.io/badge/LLM-Mistral%20%7C%20Ollama-purple?style=flat-square" alt="Mistral / Ollama"/>
+    <img src="https://img.shields.io/badge/LLM-Claude%20%7C%20Ollama-purple?style=flat-square" alt="Claude / Ollama"/>
     <img src="https://img.shields.io/badge/status-active%20development-brightgreen?style=flat-square" alt="Status"/>
   </p>
 
@@ -57,38 +57,70 @@ LLMGoat lets you **safely exploit, observe, and measure** the impact of these at
 
 ## 🚀 Deployment Steps
 
+### LLM Backend
+
+LLMGoat picks its inference backend automatically:
+
+- **Claude (recommended)** — set `ANTHROPIC_API_KEY` (in a `.env` file or the
+  environment) and every challenge streams from the [Anthropic API](https://www.anthropic.com/api).
+  No local model download required.
+- **Ollama (fallback)** — if no `ANTHROPIC_API_KEY` is present, LLMGoat uses a
+  local/remote Ollama endpoint instead.
+
+Optional Claude overrides: `ANTHROPIC_MODEL` (default `claude-opus-4-8`) and
+`ANTHROPIC_MAX_TOKENS` (default `4096`).
+
 ### Prerequisites
 
-- [Ollama](https://ollama.com/) installed and running
 - Python 3.12
+- A Claude API key **or** [Ollama](https://ollama.com/) installed and running
 
-**Pull the required models:**
-```bash
-# LLM for inference
-ollama pull mistral
+The embedding model (all-MiniLM-L6-v2) is downloaded automatically via `gpt4all`
+on first run regardless of backend — no manual download needed. If you use the
+Ollama fallback, pull an inference model with `ollama pull mistral`.
 
-# Embedding model (all-MiniLM-L6-v2) — downloaded automatically via gpt4all on first run
-# No manual download needed
-```
-
-### Setup
+### Setup (macOS / Linux)
 
 ```bash
 # 1. Move into the app directory
 cd app
 
-# 2. Create a virtual environment
+# 2. Create and activate a virtual environment
 python3.12 -m venv venv
+source venv/bin/activate
 
-# 3. Activate it
-source venv/bin/activate          # macOS / Linux
-# venv\Scripts\activate           # Windows
-
-# 4. Install dependencies
+# 3. Install dependencies (includes anthropic + python-dotenv)
 pip3 install -r requirements.txt
+
+# 4. Configure the backend — add your Claude key
+cp .env.example .env
+# then edit .env → ANTHROPIC_API_KEY=sk-ant-...
+# (skip this step to use the Ollama fallback instead)
 
 # 5. Run the app
 python3 app.py
+```
+
+### Setup (Windows / PowerShell)
+
+```powershell
+# 1. Move into the app directory
+cd app
+
+# 2. Create and activate a virtual environment
+py -3.12 -m venv venv
+venv\Scripts\Activate.ps1
+
+# 3. Install dependencies (includes anthropic + python-dotenv)
+pip install -r requirements.txt
+
+# 4. Configure the backend — add your Claude key
+copy .env.example .env
+# then edit .env → ANTHROPIC_API_KEY=sk-ant-...
+# (skip this step to use the Ollama fallback instead)
+
+# 5. Run the app
+python app.py
 ```
 
 Open your browser at **http://127.0.0.1:8000** and start exploiting.

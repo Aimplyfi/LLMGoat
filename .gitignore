@@ -20,6 +20,10 @@ assets/*.mov
 # macOS
 .DS_Store
 
+# Environment / secrets
+.env
+
 # Editor
 .vscode/
 .idea/
+./solution-manuals
